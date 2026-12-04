@@ -1,0 +1,40 @@
+table 'Statement Layout'
+	lineageTag: 8c512cb5-6756-46c8-8f93-fe84cd17198c
+
+	column LineItem
+		dataType: string
+		lineageTag: 43a4d4c2-7f08-4adb-b750-76cd87f03148
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [LineItem]
+		sortByColumn: SortKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 562bfd5d-ae8f-4327-969a-7897fedff348
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [SortKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column RowType
+		dataType: string
+		isHidden
+		lineageTag: 36d07d1f-8e83-474a-884d-e6e23e44cfcc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [RowType]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Statement Layout' = calculated
+		mode: import
+		source = DATATABLE("LineItem", STRING, "SortKey", INTEGER, "RowType", STRING, {{"Fee income", 1, "line"}, {"Late fees", 2, "line"}, {"Total income", 3, "subtotal"}, {"Operating expenses", 4, "line"}, {"Credit losses (written off in year)", 5, "line"}, {"Operating profit", 6, "bottom"}})
+
+	annotation PBI_Id = 94ea92ec178b409184abf7e76edac1e1
+

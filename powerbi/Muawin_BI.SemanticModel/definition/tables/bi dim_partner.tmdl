@@ -1,0 +1,75 @@
+table 'bi dim_partner'
+	lineageTag: f2788e63-ae7b-4963-99cd-c7feab196056
+
+	column partner_id
+		dataType: string
+		lineageTag: 7ad9921c-4868-4908-840d-ef28a3c74e1b
+		summarizeBy: none
+		sourceColumn: partner_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_name
+		dataType: string
+		lineageTag: 55537874-13aa-4419-8bd2-38412cbf20fa
+		summarizeBy: none
+		sourceColumn: partner_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_type
+		dataType: string
+		lineageTag: da60100b-1416-4e70-b454-066245006c21
+		summarizeBy: none
+		sourceColumn: partner_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_city
+		dataType: string
+		lineageTag: 046ef9df-519c-4ef8-84fb-8ca79c2c5963
+		summarizeBy: none
+		sourceColumn: partner_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dd0f5c5f-28a6-43a1-b91f-834716fcb739
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column commission_pct
+		dataType: double
+		lineageTag: 7c67e32a-a31d-4b96-8bf5-7258ba176816
+		summarizeBy: none
+		sourceColumn: commission_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column partner_status
+		dataType: string
+		lineageTag: 201249f5-a1c3-4d5a-99f9-1238e6682553
+		summarizeBy: none
+		sourceColumn: partner_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_partner' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_dim_partner = Source{[Schema="bi",Item="dim_partner"]}[Data]
+				in
+				    bi_dim_partner
+
+	annotation PBI_ResultType = Table
+

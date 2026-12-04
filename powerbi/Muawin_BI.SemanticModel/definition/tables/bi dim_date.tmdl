@@ -1,0 +1,149 @@
+table 'bi dim_date'
+	lineageTag: 2c66c55a-9096-4cf1-ad38-5b58172b7b71
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 08682c01-2b3f-470a-91dc-58cc6d9f7773
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 1115d7c3-f5e9-480c-b959-d750b53be1d0
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_name
+		dataType: string
+		lineageTag: f48040c6-15f5-4501-a6f5-3d43182d212c
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 41ae0bbe-7053-474b-a25c-af8897930b02
+		summarizeBy: sum
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 86c3c7e0-6309-4ada-bc31-f6711524f4ad
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_label
+		dataType: string
+		lineageTag: 84ed719f-8e78-4e46-9f84-ca0cab74a727
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 95b49d9c-edc3-46d3-a908-51396de8ecdd
+		summarizeBy: sum
+		sourceColumn: month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 394cb9de-ac46-4ec8-90fe-d2547ebe5bad
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quarter
+		dataType: string
+		lineageTag: 2a35195a-0cd6-4b01-b5d1-78528620472c
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_quarter
+		dataType: string
+		lineageTag: 4bda08de-f870-43b7-86c6-a27065274a99
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: fdcbadab-c7e2-4df1-8427-8c32c631eed7
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column fiscal_year
+		dataType: string
+		lineageTag: 9a05dfdf-0df7-4b66-b384-3bdde116da06
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d7c995ea-1ce1-4645-8736-62d7fd595037
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_ramadan
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7d87f459-aa64-4bc8-8d43-037daa7a4e84
+		summarizeBy: none
+		sourceColumn: is_ramadan
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_eid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1a796ba5-6754-4558-80bc-f89c7efc5dcb
+		summarizeBy: none
+		sourceColumn: is_eid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_date' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_dim_date = Source{[Schema="bi",Item="dim_date"]}[Data]
+				in
+				    bi_dim_date
+
+	annotation PBI_ResultType = Table
+

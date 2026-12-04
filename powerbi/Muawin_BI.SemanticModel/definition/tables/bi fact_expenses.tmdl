@@ -1,0 +1,76 @@
+table 'bi fact_expenses'
+	lineageTag: 5f8b31be-7af2-45da-a933-197a64d16797
+
+	column expense_id
+		dataType: string
+		lineageTag: 0b11a4b9-73e3-4156-ab09-8f365081e3a3
+		summarizeBy: none
+		sourceColumn: expense_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column expense_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c7f60926-9dfe-4272-944b-027e4d5602e2
+		summarizeBy: none
+		sourceColumn: expense_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 44e7c474-0f02-4d98-8eee-c9f1c9a0853a
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		lineageTag: 64db852e-ebb6-40da-9c98-51694e7e5cd5
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 54f1e82b-b568-40e5-b522-df742f880396
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: bd7543e5-4137-4734-a933-093f3d0969fc
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column description
+		dataType: string
+		lineageTag: 3b8ae011-96a6-4176-bc0d-d8b59943205b
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_expenses' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_fact_expenses = Source{[Schema="bi",Item="fact_expenses"]}[Data]
+				in
+				    bi_fact_expenses
+
+	annotation PBI_ResultType = Table
+

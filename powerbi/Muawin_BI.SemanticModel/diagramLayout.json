@@ -1,0 +1,217 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 170.66666920979819,
+        "y": 57.333335876464844
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1769.1727151072757,
+            "y": 348.93094593889066
+          },
+          "nodeIndex": "bi dim_date",
+          "nodeLineageTag": "2c66c55a-9096-4cf1-ad38-5b58172b7b71",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1535.0088878991248,
+            "y": 385.01247290150883
+          },
+          "nodeIndex": "bi dim_department",
+          "nodeLineageTag": "b17549b2-1cd6-49a3-8bd8-0c9bf8232712",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1247.9934729774654,
+            "y": 248.51898936844458
+          },
+          "nodeIndex": "bi dim_employee",
+          "nodeLineageTag": "a0311944-2559-4b02-877f-16fe315d6eb0",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.45248887301597,
+            "y": 213.73609023856443
+          },
+          "nodeIndex": "bi dim_merchant",
+          "nodeLineageTag": "8436558b-d742-4fde-b633-caa9e8821431",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 631.437601741299,
+            "y": -50
+          },
+          "nodeIndex": "bi dim_partner",
+          "nodeLineageTag": "f2788e63-ae7b-4963-99cd-c7feab196056",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 273.82943562138007
+          },
+          "nodeIndex": "bi fact_applications",
+          "nodeLineageTag": "2d41b4e4-4527-4719-bdb3-f47612aa4323",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1535.1437960632175,
+            "y": 85.228123804756763
+          },
+          "nodeIndex": "bi fact_budget_vs_actual",
+          "nodeLineageTag": "2e5cc4e1-7204-4f74-b037-b8df6cbf11d3",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 333.33037139054306,
+            "y": 647.86189187778132
+          },
+          "nodeIndex": "bi fact_collections",
+          "nodeLineageTag": "c2590e4f-44b8-48bd-99d2-31a874f091f7",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1535.1727151072755,
+            "y": 564.63376807302461
+          },
+          "nodeIndex": "bi fact_expenses",
+          "nodeLineageTag": "5f8b31be-7af2-45da-a933-197a64d16797",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 918.07909859854715,
+            "y": 79.262227012108724
+          },
+          "nodeIndex": "bi fact_installments",
+          "nodeLineageTag": "d7b18afd-c43b-43a7-bb51-d49bc4ccb71d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 626.08656445561292,
+            "y": 396.69287020099682
+          },
+          "nodeIndex": "bi fact_loans",
+          "nodeLineageTag": "8a740d82-9158-497f-9516-edb7a0fd9c7f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 963.99347297746544,
+            "y": 440.045973475014
+          },
+          "nodeIndex": "bi fact_repayments",
+          "nodeLineageTag": "a3bfb95e-4e2e-443e-825a-27961a14a15e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2053.1727151072755,
+            "y": 348.93094593889066
+          },
+          "nodeIndex": "bi portfolio_snapshot",
+          "nodeLineageTag": "52c40a2c-6237-4c4a-99f4-b6c1fd5303e6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2287.1727151072755,
+            "y": 446.93094593889066
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "65277b36-ccb7-450b-9d4b-faf8ee4a35ec",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2521.1727151072755,
+            "y": 422.93094593889066
+          },
+          "nodeIndex": "Statement Layout",
+          "nodeLineageTag": "8c512cb5-6756-46c8-8f93-fe84cd17198c",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

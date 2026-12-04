@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "md00merchantdrill007",
+  "displayName": "Merchant",
+  "displayOption": "FitToWidth",
+  "height": 1016,
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "mddrillfilter000001",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "bi dim_merchant"
+              }
+            },
+            "Property": "business_name"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "mdbinding00000000001",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "mdparam000000000001",
+        "boundFilter": "mddrillfilter000001",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "bi dim_merchant"
+              }
+            },
+            "Property": "business_name"
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode"
+}

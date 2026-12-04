@@ -1,0 +1,68 @@
+relationship AutoDetected_1575d6fb-6677-435f-9078-83889c36d7f1
+	fromColumn: 'bi dim_employee'.department_id
+	toColumn: 'bi dim_department'.department_id
+
+relationship AutoDetected_d0dc4681-10c8-40fd-9266-fda8ec1372b0
+	fromColumn: 'bi fact_budget_vs_actual'.department_id
+	toColumn: 'bi dim_department'.department_id
+
+relationship AutoDetected_d0132f00-470f-407b-b572-e84647326fcd
+	fromColumn: 'bi fact_expenses'.department_id
+	toColumn: 'bi dim_department'.department_id
+
+relationship AutoDetected_e1f0692a-f55b-4bf2-9868-c447b3128a4c
+	fromColumn: 'bi fact_applications'.merchant_id
+	toColumn: 'bi dim_merchant'.merchant_id
+
+relationship AutoDetected_662127a0-1a8f-42e5-909a-7932303708d2
+	fromColumn: 'bi fact_collections'.merchant_id
+	toColumn: 'bi dim_merchant'.merchant_id
+
+relationship AutoDetected_5457e8b1-a8b5-46b9-8096-f5d2d78d8c8a
+	fromColumn: 'bi fact_installments'.merchant_id
+	toColumn: 'bi dim_merchant'.merchant_id
+
+relationship AutoDetected_f6bba0d3-a924-4823-807c-c4c596c63dd1
+	fromColumn: 'bi fact_loans'.merchant_id
+	toColumn: 'bi dim_merchant'.merchant_id
+
+relationship AutoDetected_8c29a2b0-7d99-4c2b-8668-bca3463d6076
+	fromColumn: 'bi fact_repayments'.merchant_id
+	toColumn: 'bi dim_merchant'.merchant_id
+
+relationship AutoDetected_466adebb-9b15-4186-a7a4-0f42ae635e3d
+	fromColumn: 'bi dim_merchant'.partner_id
+	toColumn: 'bi dim_partner'.partner_id
+
+relationship c84fe89e-a37e-756a-8711-50478945dcfd
+	fromColumn: 'bi fact_loans'.disbursement_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 29d6368c-fabe-200c-893a-3306a70dc2b1
+	fromColumn: 'bi fact_installments'.due_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 97c6320e-98b4-bef6-3892-1b5dbad15082
+	fromColumn: 'bi fact_repayments'.payment_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 790969a2-1c35-70a8-517d-628076854322
+	fromColumn: 'bi fact_collections'.activity_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 5dcc4c8d-dc01-8aad-4924-1fd3ec2bd9ae
+	fromColumn: 'bi fact_applications'.application_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 67af949b-bff0-302d-0c1c-f92fee31d652
+	fromColumn: 'bi fact_expenses'.month_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 2a6cf39e-c32a-93ec-943a-7db035df657a
+	fromColumn: 'bi fact_budget_vs_actual'.month_date_key
+	toColumn: 'bi dim_date'.date_key
+
+relationship 1e82ab1c-3eac-11cb-2fef-614e3796b9bc
+	fromColumn: 'bi portfolio_snapshot'.month_date_key
+	toColumn: 'bi dim_date'.date_key
+

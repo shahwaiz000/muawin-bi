@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	maxParallelismPerRefresh: 1
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["bi dim_date","bi dim_department","bi dim_employee","bi dim_merchant","bi dim_partner","bi fact_applications","bi fact_budget_vs_actual","bi fact_collections","bi fact_expenses","bi fact_installments","bi fact_loans","bi fact_repayments","bi portfolio_snapshot","_Measures"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table 'bi dim_date'
+ref table 'bi dim_department'
+ref table 'bi dim_employee'
+ref table 'bi dim_merchant'
+ref table 'bi dim_partner'
+ref table 'bi fact_applications'
+ref table 'bi fact_budget_vs_actual'
+ref table 'bi fact_collections'
+ref table 'bi fact_expenses'
+ref table 'bi fact_installments'
+ref table 'bi fact_loans'
+ref table 'bi fact_repayments'
+ref table 'bi portfolio_snapshot'
+ref table _Measures
+ref table 'Statement Layout'
+
+ref cultureInfo en-US
+

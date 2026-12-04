@@ -1,0 +1,120 @@
+table 'bi fact_repayments'
+	lineageTag: a3bfb95e-4e2e-443e-825a-27961a14a15e
+
+	column repayment_id
+		dataType: string
+		lineageTag: 785b3e48-5788-466c-9f85-d44492a6de71
+		summarizeBy: none
+		sourceColumn: repayment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		lineageTag: d3d2d5d9-a5b2-4f1c-acd3-89cb1d41957c
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_id
+		dataType: string
+		lineageTag: e985387a-3947-48af-b353-0c846ad9d88e
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column schedule_id
+		dataType: string
+		lineageTag: d9be750f-6853-489d-b2c7-54c748ad9b32
+		summarizeBy: none
+		sourceColumn: schedule_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 66efb8f6-bf5f-44ba-9395-abb2129632f0
+		summarizeBy: none
+		sourceColumn: payment_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column payment_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3690fb71-9072-4d37-8c2b-8b64eaddd6ea
+		summarizeBy: sum
+		sourceColumn: payment_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_paid
+		dataType: double
+		lineageTag: c9131387-6ebd-4cf1-b9ae-d17a971c1986
+		summarizeBy: sum
+		sourceColumn: amount_paid
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column late_fee
+		dataType: double
+		lineageTag: a2e56e38-5950-4231-a9bb-70762ff60b90
+		summarizeBy: sum
+		sourceColumn: late_fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column payment_method
+		dataType: string
+		lineageTag: a123dcdd-72e4-428c-a756-eed6bf20f696
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_late
+		dataType: int64
+		formatString: 0
+		lineageTag: e6086d53-7c38-4630-a508-fb1b744ef3ca
+		summarizeBy: sum
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column collected_by
+		dataType: string
+		lineageTag: 74dcb2b6-b11b-4ede-86b3-2d8c0a0e4bd5
+		summarizeBy: none
+		sourceColumn: collected_by
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_issue
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2c8ddf0b-a15b-479b-8626-6dee7811913b
+		summarizeBy: none
+		sourceColumn: date_issue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_repayments' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_fact_repayments = Source{[Schema="bi",Item="fact_repayments"]}[Data]
+				in
+				    bi_fact_repayments
+
+	annotation PBI_ResultType = Table
+

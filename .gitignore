@@ -1,0 +1,24 @@
+# Power BI local files (cache and per-user settings)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Data files are produced by python/generate_data.py, so they are not stored here
+*.csv
+*.xlsx
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets and local config
+.env
+*.env
+
+# Working files
+_backup*/
+*.bak
+.DS_Store
+Thumbs.db

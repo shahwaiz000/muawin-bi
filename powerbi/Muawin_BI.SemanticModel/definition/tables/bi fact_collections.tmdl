@@ -1,0 +1,103 @@
+table 'bi fact_collections'
+	lineageTag: c2590e4f-44b8-48bd-99d2-31a874f091f7
+
+	column activity_id
+		dataType: string
+		lineageTag: 23079aa8-e264-4a2d-a2c0-89a44f65b4ba
+		summarizeBy: none
+		sourceColumn: activity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		lineageTag: 3f907cee-7dad-488c-81d2-d9f518c7d921
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_id
+		dataType: string
+		lineageTag: b0b93c48-0a01-4327-a0b2-f70b9727eaae
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column activity_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: af5aaf58-ce59-432c-bfb7-0b29eba4899b
+		summarizeBy: none
+		sourceColumn: activity_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column activity_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d7b7a3c-12aa-429f-a41f-f3a2bb33d745
+		summarizeBy: none
+		sourceColumn: activity_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column activity_type
+		dataType: string
+		lineageTag: 6146ba20-c8a6-4416-a5d4-37eaba3c80ea
+		summarizeBy: none
+		sourceColumn: activity_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcome
+		dataType: string
+		lineageTag: 57d34cfc-09f5-4b79-952b-b7261b029202
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column promised_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3fa38507-bb7c-4106-8c3f-8ca2ada3ea6b
+		summarizeBy: none
+		sourceColumn: promised_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column promised_amount
+		dataType: double
+		lineageTag: 51c28f08-263c-4440-82d2-5cd23211829e
+		summarizeBy: sum
+		sourceColumn: promised_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column agent_id
+		dataType: string
+		lineageTag: 5839ee1e-1db0-435a-bc3c-51cc47cc248e
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_collections' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_fact_collections = Source{[Schema="bi",Item="fact_collections"]}[Data]
+				in
+				    bi_fact_collections
+
+	annotation PBI_ResultType = Table
+

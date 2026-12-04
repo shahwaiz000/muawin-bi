@@ -1,0 +1,189 @@
+table 'bi fact_installments'
+	lineageTag: d7b18afd-c43b-43a7-bb51-d49bc4ccb71d
+
+	column schedule_id
+		dataType: string
+		lineageTag: e370993b-e1d0-4de8-8381-8a4f61296258
+		summarizeBy: none
+		sourceColumn: schedule_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: string
+		lineageTag: c3473288-156c-40f9-9df4-a87ab6084a6c
+		summarizeBy: none
+		sourceColumn: loan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_id
+		dataType: string
+		lineageTag: 2b9297e2-b219-4645-a3c9-5960afd766da
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_id
+		dataType: string
+		lineageTag: 0e3d615d-958b-47b3-8d9c-e5a68ead6ae7
+		summarizeBy: none
+		sourceColumn: partner_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column installment_no
+		dataType: int64
+		formatString: 0
+		lineageTag: db8de7cd-f772-4086-a63c-09b1256e0886
+		summarizeBy: sum
+		sourceColumn: installment_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column due_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 836e7a3c-029a-4b36-a014-085f3fa9f7e9
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column due_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 44aa1b98-b382-4f4e-8bf3-69a3eca564c7
+		summarizeBy: none
+		sourceColumn: due_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column principal_due
+		dataType: double
+		lineageTag: a060df3d-73da-48f7-a23b-5eaebc08ff0f
+		summarizeBy: sum
+		sourceColumn: principal_due
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fee_due
+		dataType: double
+		lineageTag: ef33b3bf-5f85-4172-8e25-bdb2d7723ee3
+		summarizeBy: sum
+		sourceColumn: fee_due
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_due
+		dataType: double
+		lineageTag: fa47fd78-3b90-496f-8ad2-42b9067c0903
+		summarizeBy: sum
+		sourceColumn: total_due
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column paid_amount
+		dataType: double
+		lineageTag: 09e82f83-e07e-4035-bf3a-2e1e36adcbbb
+		summarizeBy: sum
+		sourceColumn: paid_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column paid_on_time
+		dataType: double
+		lineageTag: a0b2eed3-0b53-4000-a51d-2a021925274c
+		summarizeBy: sum
+		sourceColumn: paid_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column paid_within_30
+		dataType: double
+		lineageTag: 07baa3b6-9169-4f69-8dca-a6f320f183ea
+		summarizeBy: sum
+		sourceColumn: paid_within_30
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column outstanding
+		dataType: double
+		lineageTag: e2263784-31c6-4dfe-873e-c53ed8d3f259
+		summarizeBy: sum
+		sourceColumn: outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fully_paid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: cf0f7113-90ea-4acd-a76c-e54150ef4896
+		summarizeBy: none
+		sourceColumn: fully_paid
+
+		annotation SummarizationSetBy = Automatic
+
+	column written_off
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d4d59fb1-f8a3-4342-a5c5-fd1c8ba1e11f
+		summarizeBy: none
+		sourceColumn: written_off
+
+		annotation SummarizationSetBy = Automatic
+
+	column overdue_now
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2695beb0-b0b0-40e7-bf5f-39c67ac27fb1
+		summarizeBy: none
+		sourceColumn: overdue_now
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_past_due
+		dataType: int64
+		formatString: 0
+		lineageTag: 2bb04ebd-6e38-40be-a91b-1942cb168915
+		summarizeBy: sum
+		sourceColumn: days_past_due
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_timing
+		dataType: string
+		lineageTag: 22ac38e2-7c6f-47b8-8af0-30dce6f5907b
+		summarizeBy: none
+		sourceColumn: payment_timing
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_installments' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_fact_installments = Source{[Schema="bi",Item="fact_installments"]}[Data]
+				in
+				    bi_fact_installments
+
+	annotation PBI_ResultType = Table
+

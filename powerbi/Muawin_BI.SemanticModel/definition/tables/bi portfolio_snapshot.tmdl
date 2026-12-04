@@ -1,0 +1,142 @@
+table 'bi portfolio_snapshot'
+	lineageTag: 52c40a2c-6237-4c4a-99f4-b6c1fd5303e6
+
+	column month_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dc7887c8-0794-4d2f-843b-5eb26da864e1
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0b877fc6-bf82-44f9-bcb2-79c5cde6a415
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_loans
+		dataType: int64
+		formatString: 0
+		lineageTag: e6a7414c-1b55-4a4e-b208-5ee678e761c1
+		summarizeBy: sum
+		sourceColumn: open_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column outstanding
+		dataType: double
+		lineageTag: dc985a13-93b4-4578-b9d0-91a985f4daf8
+		summarizeBy: sum
+		sourceColumn: outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column current_amount
+		dataType: double
+		lineageTag: 14956862-fa63-42e9-bfd7-e7d8737a7cd6
+		summarizeBy: sum
+		sourceColumn: current_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dpd_1_30
+		dataType: double
+		lineageTag: 75f96d5a-6c48-4b4f-90e1-6128101ee021
+		summarizeBy: sum
+		sourceColumn: dpd_1_30
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dpd_31_60
+		dataType: double
+		lineageTag: 7b78153f-2b27-42ee-90e1-67557a808823
+		summarizeBy: sum
+		sourceColumn: dpd_31_60
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dpd_61_90
+		dataType: double
+		lineageTag: f6fc75d0-0e88-43ac-8f27-8fcca349c798
+		summarizeBy: sum
+		sourceColumn: dpd_61_90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dpd_90_plus
+		dataType: double
+		lineageTag: 0fcfdc0a-5e90-4e21-ae46-21e29e41ccf9
+		summarizeBy: sum
+		sourceColumn: dpd_90_plus
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column par30_amount
+		dataType: double
+		lineageTag: 69ca707b-dec9-409c-85a9-86505a6b90d6
+		summarizeBy: sum
+		sourceColumn: par30_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column par30_pct
+		dataType: double
+		lineageTag: 492a3829-598a-4909-b9be-2fe341e962ba
+		summarizeBy: sum
+		sourceColumn: par30_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column written_off_in_month
+		dataType: double
+		lineageTag: 97506877-03a6-4d0b-a9ca-65bbb0b18c5c
+		summarizeBy: sum
+		sourceColumn: written_off_in_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column refreshed_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 500155da-9d24-40ee-a813-ccf9ab445b6e
+		summarizeBy: none
+		sourceColumn: refreshed_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi portfolio_snapshot' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_portfolio_snapshot = Source{[Schema="bi",Item="portfolio_snapshot"]}[Data]
+				in
+				    bi_portfolio_snapshot
+
+	annotation PBI_ResultType = Table
+

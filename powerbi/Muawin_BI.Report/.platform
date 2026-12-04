@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Muawin_BI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "80ba7ab7-e191-4700-836c-543c4b28bcf4"
+  }
+}

@@ -1,0 +1,1591 @@
+table _Measures
+	lineageTag: 65277b36-ccb7-450b-9d4b-faf8ee4a35ec
+
+	measure 'Total Lent' = SUM('bi fact_loans'[principal_amount])
+		formatString: #,0
+		lineageTag: 388c3365-cfe5-4f57-a742-007d3d3c0c0c
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Loans Count' = COUNTROWS('bi fact_loans')
+		formatString: #,0
+		lineageTag: 53f75fd9-ce84-419c-aeea-d0e55f517906
+
+	measure 'Average Loan' = DIVIDE([Total Lent], [Loans Count])
+		formatString: #,0
+		lineageTag: b5542f0a-9b33-45b9-8787-095cd3171bd7
+
+	measure 'Fee Income' = SUM('bi fact_loans'[fee_amount])
+		formatString: #,0
+		lineageTag: 5dc91422-bc39-4eaa-9cd6-5dffb5810c27
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Fee Yield %' = DIVIDE([Fee Income], [Total Lent])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 56da6519-87af-4b08-9b21-cc317255959a
+
+	measure 'Borrowing Merchants' = DISTINCTCOUNT('bi fact_loans'[merchant_id])
+		formatString: #,0
+		lineageTag: 03978df9-8881-4600-855b-261ae0d9228d
+
+	measure 'Total Lent PM' = ```
+			
+			        CALCULATE([Total Lent], DATEADD('bi dim_date'[full_date], -1, MONTH))
+			```
+		formatString: #,0
+		lineageTag: 2b94d6dc-a683-4c1a-9bb5-578c9929184e
+
+	measure 'Lending MoM %' = ```
+			
+			        DIVIDE([Total Lent] - [Total Lent PM], [Total Lent PM])
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 15c831bf-ff45-4301-9c7c-979c775d0be2
+
+	measure 'Total Lent PY' = ```
+			
+			        CALCULATE([Total Lent], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			```
+		formatString: #,0
+		lineageTag: 982a45ba-0be6-4769-b114-bf569f0d8412
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Lending YoY %' = ```
+			
+			        DIVIDE([Total Lent] - [Total Lent PY], [Total Lent PY])
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ee84a4f6-9637-4522-8b43-4d17c6ff68ee
+
+	measure 'Loan Book' = SUM('bi fact_loans'[outstanding])
+		formatString: #,0
+		lineageTag: ff9ba3ea-bee8-443c-a118-14352f679f93
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Overdue Amount' = SUM('bi fact_loans'[overdue_amount])
+		formatString: #,0
+		lineageTag: 8af7910d-b232-4152-bd87-61b7410429b3
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Overdue Rate %' = DIVIDE([Overdue Amount], [Loan Book])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 99666d4f-04be-48bd-85bc-67014f751c2a
+
+	measure 'Open Loans' = ```
+			
+			        CALCULATE(COUNTROWS('bi fact_loans'), 'bi fact_loans'[outstanding] > 1)
+			```
+		formatString: #,0
+		lineageTag: 84f2c12f-2323-45c6-9f75-1b843bcd275e
+
+	measure 'Book Month End' = SUM('bi portfolio_snapshot'[outstanding])
+		formatString: #,0
+		lineageTag: 57427c38-4dd1-4127-9ac8-492b484d6544
+
+	measure 'Overdue Month End' = ```
+			
+			        SUM('bi portfolio_snapshot'[dpd_1_30]) + SUM('bi portfolio_snapshot'[dpd_31_60])
+			        + SUM('bi portfolio_snapshot'[dpd_61_90]) + SUM('bi portfolio_snapshot'[dpd_90_plus])
+			```
+		formatString: #,0
+		lineageTag: 32e35462-7fa1-4e7a-bdcd-aee827f449dc
+
+	measure 'PAR30 %' = ```
+			
+			        DIVIDE(SUM('bi portfolio_snapshot'[par30_amount]), SUM('bi portfolio_snapshot'[outstanding]))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 11b3cfe7-f82e-4a95-9968-598f70a5cf71
+
+	measure 'PAR30 % Latest' = ```
+			
+			        VAR LastMonth = MAX('bi portfolio_snapshot'[month_end])
+			        RETURN CALCULATE([PAR30 %], 'bi portfolio_snapshot'[month_end] = LastMonth)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 623c06d6-1369-4a3a-a124-aadee61a92f0
+
+	measure 'Amount Due' = ```
+			
+			        CALCULATE(SUM('bi fact_installments'[total_due]),
+			                  'bi fact_installments'[payment_timing] <> "Not due yet")
+			```
+		formatString: #,0
+		lineageTag: 185c8cbd-de66-40a0-87d6-1af8fa3e8d0a
+
+	measure 'Collected On Time' = ```
+			
+			        CALCULATE(SUM('bi fact_installments'[paid_on_time]),
+			                  'bi fact_installments'[payment_timing] <> "Not due yet")
+			```
+		formatString: #,0
+		lineageTag: 878c309d-0e1b-42e1-9490-7774043f1d06
+
+	measure 'On-Time Collection %' = DIVIDE([Collected On Time], [Amount Due])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0de84580-b7b2-4649-8625-991551b3cce9
+
+	measure 'Collected Within 30d %' = ```
+			
+			        DIVIDE(CALCULATE(SUM('bi fact_installments'[paid_within_30]),
+			                         'bi fact_installments'[payment_timing] <> "Not due yet"),
+			               [Amount Due])
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6cab8316-8cbd-4876-b996-1d6e171bcf1f
+
+	measure 'Late 30+ Rate %' = ```
+			
+			        DIVIDE(CALCULATE(SUM('bi fact_installments'[total_due]),
+			                         'bi fact_installments'[payment_timing] <> "Not due yet",
+			                         'bi fact_installments'[days_past_due] > 30),
+			               [Amount Due])
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 66167754-0dcf-45e7-ac1c-d9574d6af2fe
+
+	measure 'Cash Collected' = SUM('bi fact_repayments'[amount_paid])
+		formatString: #,0
+		lineageTag: b382366a-5441-4541-9f9c-d322683cca7c
+
+	measure 'Late Fees' = SUM('bi fact_repayments'[late_fee])
+		formatString: #,0
+		lineageTag: 409c7137-c7c0-440b-abd2-005162c017ea
+
+	measure 'Collection Activities' = COUNTROWS('bi fact_collections')
+		formatString: #,0
+		lineageTag: 0a17034c-b6ae-486b-bbf0-fbb1b69b3b6e
+
+	measure 'Promises to Pay' = ```
+			
+			        CALCULATE(COUNTROWS('bi fact_collections'),
+			                  'bi fact_collections'[outcome] = "promise to pay")
+			```
+		formatString: #,0
+		lineageTag: 568e9c29-efdc-4853-b5ab-31f967f5802e
+
+	measure 'Written Off' = SUM('bi fact_loans'[written_off_amount])
+		formatString: #,0
+		lineageTag: 9643c5e2-587e-4ec0-ae5d-a9e6a4ac4c53
+
+	measure Recovered = SUM('bi fact_loans'[recovered_amount])
+		formatString: #,0
+		lineageTag: 84749f3d-3cdc-42aa-a5f2-29e7ad0a2912
+
+	measure 'Net Credit Loss' = [Written Off] - [Recovered]
+		formatString: #,0
+		lineageTag: dd98af53-a23c-46c3-a970-185f9d7d49c9
+
+	measure 'Loss Rate %' = DIVIDE([Written Off], [Total Lent])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 989fbb6e-e047-4b66-bee3-56692b79ad05
+
+	measure Applications = COUNTROWS('bi fact_applications')
+		formatString: #,0
+		lineageTag: b953f11e-8bb0-47de-b3d4-8af5c0e9ea42
+
+	measure 'Approved Applications' = ```
+			
+			        CALCULATE(COUNTROWS('bi fact_applications'),
+			                  'bi fact_applications'[decision] = "approved")
+			```
+		formatString: #,0
+		lineageTag: 0b088cc1-ea05-4e8b-b950-367b91f74bb7
+
+	measure 'Approval Rate %' = ```
+			
+			        DIVIDE([Approved Applications],
+			               CALCULATE(COUNTROWS('bi fact_applications'),
+			                         'bi fact_applications'[decision] IN { "approved", "rejected" }))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 380f8075-b30d-4c78-a60a-01399f038909
+
+	measure 'Avg Days to Decide' = AVERAGE('bi fact_applications'[days_to_decide])
+		formatString: 0.0
+		lineageTag: eb40aa31-24ed-457e-9f74-1efd2a226069
+
+	measure 'Operating Expenses' = SUM('bi fact_expenses'[amount])
+		formatString: #,0
+		lineageTag: 7703f176-9297-4a5a-a9fa-b95c6e484609
+
+	measure 'Total Income' = [Fee Income] + [Late Fees]
+		formatString: #,0
+		lineageTag: 09cffab5-d2df-4aba-9a7b-1f537ae7aa5e
+
+	measure 'Credit Losses PnL' = SUM('bi portfolio_snapshot'[written_off_in_month])
+		formatString: #,0
+		lineageTag: 499a6444-c4db-45d8-8ccf-83f54e7d883a
+
+	measure 'Operating Profit' = ```
+			
+			        [Total Income] - [Operating Expenses] - [Credit Losses PnL]
+			```
+		formatString: #,0
+		lineageTag: 875ab1cc-ef06-4dc6-9d8e-d6c8184be3be
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Profit Margin %' = DIVIDE([Operating Profit], [Total Income])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ad219ee1-22fc-4590-86da-853201e2a7fe
+
+	measure 'Cost to Income %' = DIVIDE([Operating Expenses], [Total Income])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6eee851f-4c3e-4d10-a734-4fc6705468c1
+
+	measure Budget = SUM('bi fact_budget_vs_actual'[budget_value])
+		formatString: #,0
+		lineageTag: 2b4e4b72-d4ed-4539-ae0f-6da48564ccfe
+
+	measure Actual = SUM('bi fact_budget_vs_actual'[actual_value])
+		formatString: #,0
+		lineageTag: 6bdc557f-7513-43f1-961e-90b1023fc932
+
+	measure Variance = [Actual] - [Budget]
+		formatString: #,0
+		lineageTag: 841c6f48-d573-4d9a-9455-76e183b274eb
+
+	measure 'Variance %' = DIVIDE([Variance], [Budget])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 66038747-2256-4212-afd5-67bbc35e6271
+
+	measure 'Book Latest' = VAR LastMonth = MAX('bi portfolio_snapshot'[month_end]) RETURN CALCULATE(SUM('bi portfolio_snapshot'[outstanding]), 'bi portfolio_snapshot'[month_end] = LastMonth)
+		formatString: #,0
+		lineageTag: 575ef091-637f-483e-8708-92cc7ffc4d1b
+
+	measure 'Overdue Latest' = VAR LastMonth = MAX('bi portfolio_snapshot'[month_end]) RETURN CALCULATE(SUM('bi portfolio_snapshot'[dpd_1_30]) + SUM('bi portfolio_snapshot'[dpd_31_60]) + SUM('bi portfolio_snapshot'[dpd_61_90]) + SUM('bi portfolio_snapshot'[dpd_90_plus]), 'bi portfolio_snapshot'[month_end] = LastMonth)
+		formatString: #,0
+		lineageTag: e138df93-0f02-4fcf-a11d-5f676611a245
+
+	measure 'PAR30 Bar Color' = IF([PAR30 %] > 0.025, "#C62E3A", "#9CA3AF")
+		lineageTag: af28fddf-0366-4294-af0a-b572e47afc38
+
+	measure 'PAR30 Peak Title' = VAR t = ADDCOLUMNS(VALUES('bi dim_date'[month_name]), "@p", [PAR30 %]) VAR pk = TOPN(1, t, [@p], DESC) RETURN "Late 30+ days at month end  ·  peak " & FORMAT(MAXX(pk, [@p]), "0.0%") & " in " & MAXX(pk, 'bi dim_date'[month_name]) & "  ·  red = above 2.5%"
+		lineageTag: 5c66fba3-dccd-48a6-9564-491d6bfd93e5
+
+	measure 'Var Total Lent vs PY' =
+			VAR cy = [Total Lent]
+			VAR py = CALCULATE([Total Lent], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: c7346cff-cb23-451d-9b5d-b3bcacd9bf32
+
+	measure 'Var Total Lent vs PY Color' =
+			VAR cy = [Total Lent]
+			VAR py = CALCULATE([Total Lent], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 775faf68-e7e0-4098-ad87-7e08f0c7c028
+
+	measure 'Var Loans Count vs PY' =
+			VAR cy = [Loans Count]
+			VAR py = CALCULATE([Loans Count], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 5c7e88fe-5ef0-4f6d-91b4-83bc1d8e5466
+
+	measure 'Var Loans Count vs PY Color' =
+			VAR cy = [Loans Count]
+			VAR py = CALCULATE([Loans Count], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 5ad08855-6a4e-4ec5-9bb4-81d401c3e13b
+
+	measure 'Var Book Latest vs PY' =
+			VAR cy = [Book Latest]
+			VAR py = CALCULATE([Book Latest], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: e43457fc-dfb9-4a3a-a46d-b491ad4a9acb
+
+	measure 'Var Book Latest vs PY Color' =
+			VAR cy = [Book Latest]
+			VAR py = CALCULATE([Book Latest], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 1f9d7d08-f1a2-4c96-85f9-5e254f977251
+
+	measure 'Var PAR30 % Latest vs PY' =
+			VAR cy = [PAR30 % Latest]
+			VAR py = CALCULATE([PAR30 % Latest], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 758f6800-a2e1-436e-bdc5-cbcc6896280e
+
+	measure 'Var PAR30 % Latest vs PY Color' =
+			VAR cy = [PAR30 % Latest]
+			VAR py = CALCULATE([PAR30 % Latest], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: e9e259ac-f718-440c-bc55-9cd167c000bf
+
+	measure 'Var Lending YoY % vs PY' =
+			VAR g = [Lending YoY %]
+			VAR py = [Total Lent PY]
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(py) || py = 0, "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(g >= 0, UNICHAR(9650), UNICHAR(9660)) & " vs PKR " & FORMAT(py, "#,0") & " last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 8d340cdf-e3e4-4526-9ffd-bb8387b8ab54
+
+	measure 'Var Lending YoY % vs PY Color' =
+			VAR g = [Lending YoY %]
+			VAR py = [Total Lent PY]
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(py) || py = 0, "#8A94A6",
+			        g > 0, "#1B873F",
+			        g < 0, "#C62E3A",
+			        "#8A94A6"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 83f1b663-04ee-4071-b07a-7ba25c0aa292
+
+	measure 'Var Fee Yield % vs PY' =
+			VAR cy = [Fee Yield %]
+			VAR py = CALCULATE([Fee Yield %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: bf07877e-a5ab-4266-856b-a38aeb2572c4
+
+	measure 'Var Fee Yield % vs PY Color' =
+			VAR cy = [Fee Yield %]
+			VAR py = CALCULATE([Fee Yield %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: d00b8ab2-b717-4533-9fd8-3cba69b591ec
+
+	measure 'Var Overdue Latest vs PY' =
+			VAR cy = [Overdue Latest]
+			VAR py = CALCULATE([Overdue Latest], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: fdeacc63-00d4-47ae-8289-5f21c9c5f716
+
+	measure 'Var Overdue Latest vs PY Color' =
+			VAR cy = [Overdue Latest]
+			VAR py = CALCULATE([Overdue Latest], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: bb7c5396-f0ff-43f9-87ee-0730df24fa13
+
+	measure 'Var Written Off vs PY' =
+			VAR cy = [Written Off]
+			VAR py = CALCULATE([Written Off], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: d6e1f113-8177-4f92-bfaf-4f17dc023b6a
+
+	measure 'Var Written Off vs PY Color' =
+			VAR cy = [Written Off]
+			VAR py = CALCULATE([Written Off], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 0255837b-d8d4-4ddd-a4d7-d0ad585ca331
+
+	measure 'Var Borrowing Merchants vs PY' =
+			VAR cy = [Borrowing Merchants]
+			VAR py = CALCULATE([Borrowing Merchants], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 9872dec2-5762-4bf2-b6bc-b301b4ff52c0
+
+	measure 'Var Borrowing Merchants vs PY Color' =
+			VAR cy = [Borrowing Merchants]
+			VAR py = CALCULATE([Borrowing Merchants], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 34610996-749d-473e-9376-e2e832815d27
+
+	measure 'Var Average Loan vs PY' =
+			VAR cy = [Average Loan]
+			VAR py = CALCULATE([Average Loan], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 97b35260-ece6-43e8-935f-7292120c70ad
+
+	measure 'Var Average Loan vs PY Color' =
+			VAR cy = [Average Loan]
+			VAR py = CALCULATE([Average Loan], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 8a7fc696-5abf-4f7e-ab9b-1fcac4e89788
+
+	measure 'Var Cash Collected vs PY' =
+			VAR cy = [Cash Collected]
+			VAR py = CALCULATE([Cash Collected], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: f442ab2a-ec1a-4f1f-9261-d0ab08296489
+
+	measure 'Var Cash Collected vs PY Color' =
+			VAR cy = [Cash Collected]
+			VAR py = CALCULATE([Cash Collected], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 4c394572-75ed-4788-bfd3-3d731c8912ca
+
+	measure 'Var On-Time Collection % vs PY' =
+			VAR cy = [On-Time Collection %]
+			VAR py = CALCULATE([On-Time Collection %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 21a1d1d5-e3e7-4eb0-a072-4b2e3c4c09d1
+
+	measure 'Var On-Time Collection % vs PY Color' =
+			VAR cy = [On-Time Collection %]
+			VAR py = CALCULATE([On-Time Collection %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 0e77ed13-5a94-4108-9191-c5ca926c96b4
+
+	measure 'Var Collected Within 30d % vs PY' =
+			VAR cy = [Collected Within 30d %]
+			VAR py = CALCULATE([Collected Within 30d %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 02472c91-c0d0-4a5e-966e-5f7a143cdb70
+
+	measure 'Var Collected Within 30d % vs PY Color' =
+			VAR cy = [Collected Within 30d %]
+			VAR py = CALCULATE([Collected Within 30d %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: dc8cca21-3c74-4199-a8d2-483bcca904b9
+
+	measure 'Var Late Fees vs PY' =
+			VAR cy = [Late Fees]
+			VAR py = CALCULATE([Late Fees], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 5a0fc246-132a-4c80-bd2c-a7cca01bfb1c
+
+	measure 'Var Late Fees vs PY Color' =
+			VAR cy = [Late Fees]
+			VAR py = CALCULATE([Late Fees], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 10b4b87b-62b7-49dd-a370-afd90032bca4
+
+	measure 'Var Loss Rate % vs PY' =
+			VAR cy = [Loss Rate %]
+			VAR py = CALCULATE([Loss Rate %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: bef67ebb-41b7-49c9-9096-b9a40a39ce55
+
+	measure 'Var Loss Rate % vs PY Color' =
+			VAR cy = [Loss Rate %]
+			VAR py = CALCULATE([Loss Rate %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: efeaa6b4-59bb-4d2f-97ed-23fa2b862ebe
+
+	measure 'Var Total Income vs PY' =
+			VAR cy = [Total Income]
+			VAR py = CALCULATE([Total Income], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 9644d11a-9bca-4f2c-b8da-21dc7f2f2b21
+
+	measure 'Var Total Income vs PY Color' =
+			VAR cy = [Total Income]
+			VAR py = CALCULATE([Total Income], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 3d2d16a8-60cd-4872-8b73-1b2788ca29b4
+
+	measure 'Var Operating Expenses vs PY' =
+			VAR cy = [Operating Expenses]
+			VAR py = CALCULATE([Operating Expenses], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 532948f7-3d7b-434d-9710-06d60bad719c
+
+	measure 'Var Operating Expenses vs PY Color' =
+			VAR cy = [Operating Expenses]
+			VAR py = CALCULATE([Operating Expenses], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 3bd0df31-f8ad-43db-8b22-f7558e3dc697
+
+	measure 'Var Operating Profit vs PY' =
+			VAR cy = [Operating Profit]
+			VAR py = CALCULATE([Operating Profit], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: no profit last year",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: f8546c58-56f6-4b44-89e9-1f1e2852c59a
+
+	measure 'Var Operating Profit vs PY Color' =
+			VAR cy = [Operating Profit]
+			VAR py = CALCULATE([Operating Profit], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 718b5ab7-79c8-485f-8a92-50bfcd970cd3
+
+	measure 'Var Cost to Income % vs PY' =
+			VAR cy = [Cost to Income %]
+			VAR py = CALCULATE([Cost to Income %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 4854eef4-f975-4a7b-8c50-437a74acf432
+
+	measure 'Var Cost to Income % vs PY Color' =
+			VAR cy = [Cost to Income %]
+			VAR py = CALCULATE([Cost to Income %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 1cb5cba8-86b2-4205-973c-6f436c749935
+
+	measure 'Var Applications vs PY' =
+			VAR cy = [Applications]
+			VAR py = CALCULATE([Applications], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: b859a4c5-6307-465d-b09b-a72e5535065f
+
+	measure 'Var Applications vs PY Color' =
+			VAR cy = [Applications]
+			VAR py = CALCULATE([Applications], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: e578a334-371a-46bb-99e1-39709b756cdd
+
+	measure 'Var Approval Rate % vs PY' =
+			VAR cy = [Approval Rate %]
+			VAR py = CALCULATE([Approval Rate %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = (cy - py) * 100
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " pts vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 5414e322-f616-427b-87bc-e7ac7eee7c2f
+
+	measure 'Var Approval Rate % vs PY Color' =
+			VAR cy = [Approval Rate %]
+			VAR py = CALCULATE([Approval Rate %], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: efecf4a5-3fbe-4960-9e9d-84c2d85a29be
+
+	measure 'Var Avg Days to Decide vs PY' =
+			VAR cy = [Avg Days to Decide]
+			VAR py = CALCULATE([Avg Days to Decide], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = cy - py
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0") & " days vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: d960fd49-e14b-4d4d-9151-4e84f10a4d7c
+
+	measure 'Var Avg Days to Decide vs PY Color' =
+			VAR cy = [Avg Days to Decide]
+			VAR py = CALCULATE([Avg Days to Decide], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#C62E3A",
+			        "#1B873F"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 9eeb367f-4cc7-4421-96a4-1cc6462fbb87
+
+	measure 'Var Collection Activities vs PY' =
+			VAR cy = [Collection Activities]
+			VAR py = CALCULATE([Collection Activities], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 296c802c-9b67-442b-adf6-1f44abd7e250
+
+	measure 'Var Collection Activities vs PY Color' =
+			VAR cy = [Collection Activities]
+			VAR py = CALCULATE([Collection Activities], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 57c75e93-817f-4330-b9e9-de42a65908d2
+
+	measure 'Header Subtitle' =
+			VAR sep = "  " & UNICHAR(183) & "  "
+			VAR yr = IF(HASONEVALUE('bi dim_date'[year]), FORMAT(VALUES('bi dim_date'[year]), "0"), "All years")
+			VAR ct = IF(ISFILTERED('bi dim_merchant'[city]), IF(HASONEVALUE('bi dim_merchant'[city]), VALUES('bi dim_merchant'[city]), FORMAT(COUNTROWS(VALUES('bi dim_merchant'[city])), "0") & " cities"), "All cities")
+			VAR sc = IF(ISFILTERED('bi dim_merchant'[sector]), IF(HASONEVALUE('bi dim_merchant'[sector]), VALUES('bi dim_merchant'[sector]), FORMAT(COUNTROWS(VALUES('bi dim_merchant'[sector])), "0") & " sectors"), "All sectors")
+			VAR pt = IF(ISFILTERED('bi dim_merchant'[partner_name]), IF(HASONEVALUE('bi dim_merchant'[partner_name]), VALUES('bi dim_merchant'[partner_name]), FORMAT(COUNTROWS(VALUES('bi dim_merchant'[partner_name])), "0") & " partners"), "All partners")
+			RETURN
+			    yr & sep & ct & sep & sc & sep & pt & sep & "PKR" & sep & "Actual vs last year" & sep & "Data as of 31 Dec 2024"
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: eb975899-629d-4c24-be35-a30c4238950f
+
+	measure 'Header Subtitle Merchant' =
+			VAR sep = "  " & UNICHAR(183) & "  "
+			VAR yr = IF(HASONEVALUE('bi dim_date'[year]), FORMAT(VALUES('bi dim_date'[year]), "0"), "All years")
+			RETURN
+			    SELECTEDVALUE('bi dim_merchant'[business_name], "No merchant selected") & sep & yr & sep & "PKR" & sep & "Data as of 31 Dec 2024"
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: f9f9d2e1-003c-4db3-b26a-74ca4c712362
+
+	measure 'Var Fee Income vs PY' =
+			VAR cy = [Fee Income]
+			VAR py = CALCULATE([Fee Income], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py <= 0, "n/m: last year zero or less",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 66a2b1a0-b63f-4272-931a-600f17ac4225
+
+	measure 'Var Fee Income vs PY Color' =
+			VAR cy = [Fee Income]
+			VAR py = CALCULATE([Fee Income], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        py <= 0, "#8A94A6",
+			        cy = py, "#8A94A6",
+			        cy > py, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 556928ea-2d87-40f6-862f-5a1b689e41f2
+
+	measure 'Variance % Display' = [Variance %]
+		formatString: 0.0%;(0.0%);0.0%
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 79f5db61-145e-4ad2-b3cc-d0d3d7559a60
+
+	measure 'Variance % Display Color' =
+			VAR v = [Variance %]
+			VAR mraw = SELECTEDVALUE('bi fact_budget_vs_actual'[metric])
+			VAR m = LOWER(mraw)
+			VAR costLike = CONTAINSSTRING(m, "expense") || CONTAINSSTRING(m, "cost") || CONTAINSSTRING(m, "opex") || CONTAINSSTRING(m, "spend")
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v) || ISBLANK(mraw) || v = 0, "#374151",
+			        (v > 0 && NOT costLike) || (v < 0 && costLike), "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: b8b8867a-4bf2-4aa1-8b09-2df37f6334f3
+
+	measure 'Lending YoY % Display' = [Lending YoY %]
+		formatString: 0.0%;(0.0%);0.0%
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 7067a266-323d-471a-a048-632172d08193
+
+	measure 'Lending YoY % Display Color' =
+			VAR v = [Lending YoY %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v) || v = 0, "#374151",
+			        v > 0, "#1B873F",
+			        "#C62E3A"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 0c001dfe-2667-4178-913f-d1f44225737a
+
+	measure 'PAR30 Peak Title Short' =
+			VAR t = ADDCOLUMNS(VALUES('bi dim_date'[month_name]), "@p", [PAR30 %])
+			VAR pk = TOPN(1, t, [@p], DESC)
+			VAR sep = " " & UNICHAR(183) & " "
+			RETURN
+			    "PAR30 by month" & sep & "peak " & FORMAT(MAXX(pk, [@p]), "0.0%") & " in "
+			        & LEFT(MAXX(pk, 'bi dim_date'[month_name]), 3) & sep & "red > 2.5%"
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 24a35ae5-0ecc-4c2d-abdd-bc908c03f460
+
+	measure 'KPI Text Total Lent' =
+			VAR v = [Total Lent]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 8aee420c-9639-4ce4-b177-450e240895af
+
+	measure 'KPI Text Loans Count' =
+			VAR v = [Loans Count]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 49efc404-d2df-4bd7-a206-44a811dc7fbe
+
+	measure 'KPI Text Book Latest' =
+			VAR v = [Book Latest]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 4f0892bc-4bd7-4769-b254-b4842c010381
+
+	measure 'KPI Text PAR30 % Latest' =
+			VAR v = [PAR30 % Latest]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: df455aa2-41d2-47b4-af7e-d579ac1e7274
+
+	measure 'KPI Text Fee Income' =
+			VAR v = [Fee Income]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 58cadc83-088a-482a-a92f-c6cfcb34b101
+
+	measure 'KPI Text Fee Yield %' =
+			VAR v = [Fee Yield %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: c2fb89e5-19c2-4fde-b6a4-b3eb9925773b
+
+	measure 'KPI Text Overdue Latest' =
+			VAR v = [Overdue Latest]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 90bdfcee-6627-4e1d-b011-10c7ff1e873c
+
+	measure 'KPI Text Written Off' =
+			VAR v = [Written Off]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 3913085f-8063-43c7-a28b-1ad0c82f536b
+
+	measure 'KPI Text Borrowing Merchants' =
+			VAR v = [Borrowing Merchants]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: fafc54d4-eb91-4098-a47c-b89198b680eb
+
+	measure 'KPI Text Average Loan' =
+			VAR v = [Average Loan]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 4e328097-01c0-4f94-a37e-f502077b0e5e
+
+	measure 'KPI Text Cash Collected' =
+			VAR v = [Cash Collected]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 857cc431-3975-4b63-8c7c-c82595585895
+
+	measure 'KPI Text On-Time Collection %' =
+			VAR v = [On-Time Collection %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 19978693-c87d-4f26-82b7-a3155b666cde
+
+	measure 'KPI Text Collected Within 30d %' =
+			VAR v = [Collected Within 30d %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: cac54612-26c4-468f-b405-6cac8cbcc0ab
+
+	measure 'KPI Text Late Fees' =
+			VAR v = [Late Fees]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: e2d73581-e1d4-4bdf-90f5-1ee588878667
+
+	measure 'KPI Text Loss Rate %' =
+			VAR v = [Loss Rate %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 2bffd453-cb16-43ac-b56f-77df8b482382
+
+	measure 'KPI Text Total Income' =
+			VAR v = [Total Income]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 97572670-ac74-4bc4-9059-1059dd36320d
+
+	measure 'KPI Text Operating Expenses' =
+			VAR v = [Operating Expenses]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 03f1c5ea-6bb0-4a94-b3ad-ba15fba1f610
+
+	measure 'KPI Text Operating Profit' =
+			VAR v = [Operating Profit]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 983f4ac9-1c82-472c-9f0a-8b7c138b1616
+
+	measure 'KPI Text Cost to Income %' =
+			VAR v = [Cost to Income %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 047f10c0-8f50-429b-bbee-7cf28ba43728
+
+	measure 'KPI Text Applications' =
+			VAR v = [Applications]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: bf8a5bf2-3a16-47c0-a782-73518e26052f
+
+	measure 'KPI Text Approval Rate %' =
+			VAR v = [Approval Rate %]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0%")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 130e0a2d-e883-4e8c-bde8-ee2e2e45c94e
+
+	measure 'KPI Text Avg Days to Decide' =
+			VAR v = [Avg Days to Decide]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "0.0") & " days"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 0e821f8c-ba67-4c83-a205-60bac26c086a
+
+	measure 'KPI Text Collection Activities' =
+			VAR v = [Collection Activities]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 2f327ad7-353f-4002-8312-fbcb431db33b
+
+	measure 'KPI Text Loan Book' =
+			VAR v = [Loan Book]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: de659fd8-2c34-4fb4-a746-aede1ec5075f
+
+	measure 'KPI Text Overdue Amount' =
+			VAR v = [Overdue Amount]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        ABS(v) >= 1000000000, FORMAT(v / 1000000000, "0.00") & "bn",
+			        ABS(v) >= 1000000, FORMAT(v / 1000000, "0.0") & "M",
+			        ABS(v) >= 1000, FORMAT(v / 1000, "0.0") & "K",
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: cd0d8cd0-0519-4843-b7de-f7f49f25ada9
+
+	measure 'KPI Text Open Loans' =
+			VAR v = [Open Loans]
+			RETURN
+			    SWITCH(TRUE(),
+			        ISBLANK(v), UNICHAR(8212),
+			        FORMAT(v, "#,0")
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 579f65e8-3f7b-4b33-b061-e8c8cd0ef213
+
+	measure 'Loss Rate Worst Color' =
+			VAR cur = [Loss Rate %]
+			VAR mx = MAXX(ALLSELECTED('bi dim_merchant'[risk_grade]), [Loss Rate %])
+			RETURN IF(NOT ISBLANK(cur) && cur = mx, "#C62E3A", "#94A3B8")
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 77af17ba-265a-41ee-a34e-117d214a357b
+
+	measure 'Overdue Rate Worst Color' =
+			VAR cur = [Overdue Rate %]
+			VAR mx = MAXX(ALLSELECTED('bi fact_loans'[product_type]), [Overdue Rate %])
+			RETURN IF(NOT ISBLANK(cur) && cur = mx, "#C62E3A", "#94A3B8")
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 1081fc70-8fa2-4fec-8686-0ff7bb0f54f3
+
+	measure 'Statement Amount' =
+			VAR li = SELECTEDVALUE('Statement Layout'[LineItem])
+			RETURN
+			    SWITCH(li,
+			        "Fee income", [Fee Income],
+			        "Late fees", [Late Fees],
+			        "Total income", [Total Income],
+			        "Operating expenses", -[Operating Expenses],
+			        "Credit losses (written off in year)", -[Credit Losses PnL],
+			        "Operating profit", [Operating Profit]
+			    )
+		formatString: #,0;(#,0);0
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 5ea879fb-245a-4624-9a14-16d3c6580aac
+
+	measure 'Statement % of Income' = DIVIDE([Statement Amount], [Total Income])
+		formatString: 0.0%;(0.0%);0.0%
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 66eaefa3-4ec5-460a-9607-40b3ca32a964
+
+	measure 'Statement Row Color' =
+			SWITCH(SELECTEDVALUE('Statement Layout'[RowType]),
+			    "subtotal", "#F9FAFB",
+			    "bottom", "#FFF1EA",
+			    "#FFFFFF")
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 675487c9-ba58-4b8b-9a4e-43ece53a8dd6
+
+	measure 'Profile Notice' =
+			VAR t = ADDCOLUMNS(VALUES('bi dim_date'[month_name]), "@p", [PAR30 %])
+			VAR pk = TOPN(1, t, [@p], DESC)
+			VAR pr = TOPN(1, ADDCOLUMNS(VALUES('bi fact_loans'[product_type]), "@o", [Overdue Rate %]), [@o], DESC)
+			RETURN
+			    "Late payments peaked in " & MAXX(pk, 'bi dim_date'[month_name]) & "; "
+			        & MAXX(pr, 'bi fact_loans'[product_type]) & " is the riskiest product."
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 54be2d7f-8220-4852-b614-f28de84823b1
+
+	measure 'Amount Due Share %' =
+			DIVIDE(SUM('bi fact_installments'[total_due]),
+			       CALCULATE(SUM('bi fact_installments'[total_due]), ALLSELECTED('bi fact_installments'[payment_timing])))
+		formatString: 0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 48553b67-4cee-478c-8bf8-75e9767de8df
+
+	measure 'Outstanding by Status' =
+			VAR v = [Loan Book]
+			RETURN IF(v > 0, v)
+		formatString: #,0
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 0473553b-0b3a-4826-9b15-d737d2a708d6
+
+	measure 'Merchant Notice' =
+			IF(HASONEVALUE('bi dim_merchant'[business_name]), " ",
+			   "Right-click a merchant on the Operations call list and choose Drill through " & UNICHAR(8594) & " Merchant.")
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: b612bfa3-df52-4b2e-8ced-a2e4de85047b
+
+	measure 'Merchant Notice Bg' = IF(HASONEVALUE('bi dim_merchant'[business_name]), "#F3F4F6", "#FFF1EA")
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 470a2e76-b19d-49b5-a822-cd67fd0cd9df
+
+	measure 'Merchant Notice Bar' = IF(HASONEVALUE('bi dim_merchant'[business_name]), "#F3F4F6", "#F26B38")
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 0ce041be-f463-4596-be7b-40ddaafef936
+
+	measure 'Merchant Strip Flag' =
+			VAR n = CALCULATE(DISTINCTCOUNT('bi dim_merchant'[business_name]), ALLSELECTED('bi dim_merchant'))
+			RETURN IF(n = 1, 1)
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: ddaf33a6-68d8-475c-80d3-2a0214ee9b74
+
+	measure 'PAR30 Peak Title 2' =
+			VAR t = ADDCOLUMNS(VALUES('bi dim_date'[month_name]), "@p", [PAR30 %])
+			VAR pk = TOPN(1, t, [@p], DESC)
+			RETURN
+			    "PAR30 by month: peak " & FORMAT(MAXX(pk, [@p]), "0.0%") & " in "
+			        & LEFT(MAXX(pk, 'bi dim_date'[month_name]), 3) & " (red > 2.5%)"
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: 9dd2df28-8be1-456f-a7a7-2bc2c9b318c1
+
+	measure 'Var Operating Profit vs PY 2' =
+			VAR cy = [Operating Profit]
+			VAR py = CALCULATE([Operating Profit], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			VAR yr = SELECTEDVALUE('bi dim_date'[year])
+			VAR d = DIVIDE(cy - py, py)
+			VAR a = ABS(py)
+			VAR txt = SWITCH(TRUE(), a >= 1000000000, FORMAT(a / 1000000000, "0.00") & "bn",
+			    a >= 1000000, FORMAT(a / 1000000, "0.0") & "M", a >= 1000, FORMAT(a / 1000, "0.0") & "K", FORMAT(a, "#,0"))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]), "n/m: pick one year",
+			        ISBLANK(cy), "n/m: no data",
+			        ISBLANK(py), "n/m: no " & FORMAT(yr - 1, "0") & " data",
+			        py < 0, IF(cy >= py, UNICHAR(9650), UNICHAR(9660)) & " from a loss of " & txt & " last year",
+			        py = 0, IF(cy >= 0, UNICHAR(9650), UNICHAR(9660)) & " from zero last year",
+			        IF(d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(d), "0.0%") & " vs last year"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: def3d52c-f4e4-460a-9a45-870b84b4f30b
+
+	measure 'Var Operating Profit vs PY 2 Color' =
+			VAR cy = [Operating Profit]
+			VAR py = CALCULATE([Operating Profit], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+			RETURN
+			    SWITCH(TRUE(),
+			        NOT HASONEVALUE('bi dim_date'[year]) || ISBLANK(cy) || ISBLANK(py), "#8A94A6",
+			        cy > py, "#1B873F",
+			        cy < py, "#C62E3A",
+			        "#8A94A6"
+			    )
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: b000170a-2955-44f2-9560-e5ce4f55689c
+
+	measure 'Header Subtitle 2' =
+			VAR sep = "  " & UNICHAR(183) & "  "
+			VAR yr = IF(HASONEVALUE('bi dim_date'[year]), FORMAT(VALUES('bi dim_date'[year]), "0"), "All years")
+			VAR ct = IF(ISFILTERED('bi dim_merchant'[city]), IF(HASONEVALUE('bi dim_merchant'[city]), VALUES('bi dim_merchant'[city]), FORMAT(COUNTROWS(VALUES('bi dim_merchant'[city])), "0") & " cities"), "All cities")
+			VAR sc = IF(ISFILTERED('bi dim_merchant'[Sector Display]), IF(HASONEVALUE('bi dim_merchant'[Sector Display]), VALUES('bi dim_merchant'[Sector Display]), FORMAT(COUNTROWS(VALUES('bi dim_merchant'[Sector Display])), "0") & " sectors"), "All sectors")
+			VAR pt = IF(ISFILTERED('bi dim_merchant'[partner_name]), IF(HASONEVALUE('bi dim_merchant'[partner_name]), VALUES('bi dim_merchant'[partner_name]), FORMAT(COUNTROWS(VALUES('bi dim_merchant'[partner_name])), "0") & " partners"), "All partners")
+			RETURN
+			    yr & sep & ct & sep & sc & sep & pt & sep & "PKR" & sep & "Actual vs last year" & sep & "Data as of 31 Dec 2024"
+		isHidden
+		displayFolder: Board KPI\Variance
+		lineageTag: b8afa77e-292b-4f78-bfb7-30e6a712a603
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 94c26389-3126-4395-936a-7ddaaa85214c
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

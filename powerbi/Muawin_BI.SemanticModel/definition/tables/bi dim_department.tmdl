@@ -1,0 +1,30 @@
+table 'bi dim_department'
+	lineageTag: b17549b2-1cd6-49a3-8bd8-0c9bf8232712
+
+	column department_id
+		dataType: string
+		lineageTag: 959adc45-183d-4661-b3a8-4b28d4a597b1
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: bbb77198-6bf5-46f6-b91f-cb26e51de7b2
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_department' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_dim_department = Source{[Schema="bi",Item="dim_department"]}[Data]
+				in
+				    bi_dim_department
+
+	annotation PBI_ResultType = Table
+

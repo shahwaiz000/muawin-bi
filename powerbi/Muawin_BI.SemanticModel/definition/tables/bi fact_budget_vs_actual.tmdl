@@ -1,0 +1,78 @@
+table 'bi fact_budget_vs_actual'
+	lineageTag: 2e5cc4e1-7204-4f74-b037-b8df6cbf11d3
+
+	column budget_id
+		dataType: string
+		lineageTag: 5203e5fe-a52f-416a-bedf-122eddc7f003
+		summarizeBy: none
+		sourceColumn: budget_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e12983e6-f948-46bb-81a6-ac260ad3e1bd
+		summarizeBy: none
+		sourceColumn: budget_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c9e9f74-4158-4a18-955f-e5743453835e
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		lineageTag: 20248639-cd8c-4589-afb9-c54d39a414b8
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric
+		dataType: string
+		lineageTag: 9215683a-c750-4ff9-8dc9-382f536bc6b7
+		summarizeBy: none
+		sourceColumn: metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_value
+		dataType: double
+		lineageTag: a36f3e77-e521-4cbd-8e77-782d27fa8add
+		summarizeBy: sum
+		sourceColumn: budget_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_value
+		dataType: double
+		lineageTag: 6948c9f4-6c3b-4265-ae81-73978d8ade52
+		summarizeBy: sum
+		sourceColumn: actual_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'bi fact_budget_vs_actual' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_fact_budget_vs_actual = Source{[Schema="bi",Item="fact_budget_vs_actual"]}[Data]
+				in
+				    bi_fact_budget_vs_actual
+
+	annotation PBI_ResultType = Table
+

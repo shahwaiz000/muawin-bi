@@ -1,0 +1,81 @@
+table 'bi dim_employee'
+	lineageTag: a0311944-2559-4b02-877f-16fe315d6eb0
+
+	column employee_id
+		dataType: string
+		lineageTag: e0e9a4f5-1832-4048-a318-b15102b04007
+		summarizeBy: none
+		sourceColumn: employee_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 51951cef-cb34-4e64-9080-a67ad629c2b6
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_title
+		dataType: string
+		lineageTag: ad8917dc-809f-4986-8591-849898dbbab4
+		summarizeBy: none
+		sourceColumn: job_title
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: string
+		lineageTag: 3a422712-a895-40ae-81c2-b0452b6f87cd
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: 26a80033-0fd7-47a5-892f-6dfa8f735eba
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: cd708723-da7d-40cd-8fbf-bb25f6be18b8
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column hire_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3c41daa3-e4db-40dc-a938-37fb7c05f64b
+		summarizeBy: none
+		sourceColumn: hire_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column employee_status
+		dataType: string
+		lineageTag: 7a8d6837-86ea-4450-98bb-f21efbfa4def
+		summarizeBy: none
+		sourceColumn: employee_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_employee' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_dim_employee = Source{[Schema="bi",Item="dim_employee"]}[Data]
+				in
+				    bi_dim_employee
+
+	annotation PBI_ResultType = Table
+

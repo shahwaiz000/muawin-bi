@@ -1,0 +1,114 @@
+table 'bi fact_applications'
+	lineageTag: 2d41b4e4-4527-4719-bdb3-f47612aa4323
+
+	column application_id
+		dataType: string
+		lineageTag: ba48d97d-4121-4e5f-bb32-db8b09e82eb5
+		summarizeBy: none
+		sourceColumn: application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_id
+		dataType: string
+		lineageTag: d4a93a14-4724-43c4-97e0-bb6baa363da0
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b09bb175-b16f-484a-9096-0408b7353253
+		summarizeBy: none
+		sourceColumn: application_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column application_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 6e6fd4c4-774b-4f88-8b7a-d36253349d05
+		summarizeBy: none
+		sourceColumn: application_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column requested_limit
+		dataType: double
+		lineageTag: 5610e076-bf84-4274-8c60-c577501ea083
+		summarizeBy: sum
+		sourceColumn: requested_limit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column approved_limit
+		dataType: double
+		lineageTag: e8393fda-ad5b-4ee5-b4ae-5720f70f8b80
+		summarizeBy: sum
+		sourceColumn: approved_limit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column decision
+		dataType: string
+		lineageTag: bc028cc2-83d7-41a1-af10-967de0039e8c
+		summarizeBy: none
+		sourceColumn: decision
+
+		annotation SummarizationSetBy = Automatic
+
+	column rejection_reason
+		dataType: string
+		lineageTag: 390ece98-3b6c-4689-a1e1-9cf2358518df
+		summarizeBy: none
+		sourceColumn: rejection_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column decision_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 343899ec-f450-4f2f-8811-1438df89c20a
+		summarizeBy: none
+		sourceColumn: decision_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_decide
+		dataType: int64
+		formatString: 0
+		lineageTag: 4744449f-c3c5-4898-a5c7-9b12133f1c0a
+		summarizeBy: sum
+		sourceColumn: days_to_decide
+
+		annotation SummarizationSetBy = Automatic
+
+	column reviewed_by
+		dataType: string
+		lineageTag: d8afc9bf-9650-45e6-8c83-f7e141458eff
+		summarizeBy: none
+		sourceColumn: reviewed_by
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi fact_applications' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_fact_applications = Source{[Schema="bi",Item="fact_applications"]}[Data]
+				in
+				    bi_fact_applications
+
+	annotation PBI_ResultType = Table
+

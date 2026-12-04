@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "0568f8c607036b705e17",
+    "gr00growthpage000002",
+    "co00collectpage00003",
+    "cr00creditrisk000004",
+    "fi00financepage00005",
+    "op00operations000006",
+    "md00merchantdrill007"
+  ],
+  "activePageName": "0568f8c607036b705e17"
+}

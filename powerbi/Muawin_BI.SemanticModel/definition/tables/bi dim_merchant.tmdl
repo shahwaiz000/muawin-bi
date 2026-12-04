@@ -1,0 +1,158 @@
+table 'bi dim_merchant'
+	lineageTag: 8436558b-d742-4fde-b633-caa9e8821431
+
+	column merchant_id
+		dataType: string
+		lineageTag: c0c9fb4e-bc18-4de2-bd83-1c55942cb029
+		summarizeBy: none
+		sourceColumn: merchant_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_name
+		dataType: string
+		lineageTag: aeeeed64-bc02-4022-93c3-e6869994c96e
+		summarizeBy: none
+		sourceColumn: business_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column sector
+		dataType: string
+		lineageTag: 06283830-fd0b-40a9-a1d7-4789e06f5807
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 8afc3215-085c-4e1d-b16f-0be8a93bfbba
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		lineageTag: 03cedff2-daf5-4b44-b14c-ccde386a4b75
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_id
+		dataType: string
+		lineageTag: ccb80da8-bf5c-4421-8141-8be5b2912473
+		summarizeBy: none
+		sourceColumn: partner_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_name
+		dataType: string
+		lineageTag: 576112bf-8a7f-4f98-b1df-91b006db594f
+		summarizeBy: none
+		sourceColumn: partner_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_type
+		dataType: string
+		lineageTag: 7e1aba1f-d233-4747-91e7-6604f856417d
+		summarizeBy: none
+		sourceColumn: partner_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column onboarding_date
+		dataType: dateTime
+		formatString: dd-mmm-yyyy
+		lineageTag: bf1b9458-d0bf-4f8f-869e-98d98ab1d770
+		summarizeBy: none
+		sourceColumn: onboarding_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column onboarding_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b316e40-424f-4266-be9a-f0920869d6db
+		summarizeBy: sum
+		sourceColumn: onboarding_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_monthly_sales
+		dataType: double
+		lineageTag: f4bd8960-66f9-42a6-9005-179d00ba8842
+		summarizeBy: sum
+		sourceColumn: est_monthly_sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sales_band
+		dataType: string
+		lineageTag: 206b0b8c-c8c8-4079-832e-44aa2bbe5d4a
+		summarizeBy: none
+		sourceColumn: sales_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_grade
+		dataType: string
+		lineageTag: 79658d42-4c46-4350-98e8-3316bd3b88d6
+		summarizeBy: none
+		sourceColumn: risk_grade
+
+		annotation SummarizationSetBy = Automatic
+
+	column kyc_status
+		dataType: string
+		lineageTag: 99674281-ac9d-497c-ab3e-1ad839cd8d94
+		summarizeBy: none
+		sourceColumn: kyc_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchant_status
+		dataType: string
+		lineageTag: 18c7b103-a790-45de-bd29-24fb12a57249
+		summarizeBy: none
+		sourceColumn: merchant_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_phone
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6da1816a-5c37-4861-84ad-bd22e3cc40f0
+		summarizeBy: none
+		sourceColumn: has_phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sector Display' =
+			VAR s = 'bi dim_merchant'[sector]
+			RETURN IF(ISBLANK(s) || LOWER(TRIM(s)) IN {"unknown", ""}, "Not recorded", s)
+		dataType: string
+		lineageTag: 985f96d1-ca6f-47a7-9af1-d47632327b63
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'bi dim_merchant' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost", "muawin_bi"),
+				    bi_dim_merchant = Source{[Schema="bi",Item="dim_merchant"]}[Data]
+				in
+				    bi_dim_merchant
+
+	annotation PBI_ResultType = Table
+

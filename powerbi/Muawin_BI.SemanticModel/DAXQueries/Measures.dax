@@ -1,0 +1,107 @@
+// Muawin Business Intelligence Project - DAX measures
+// Paste into Power BI > DAX query view, then click "Update model with changes".
+// All measures go into the _Measures table.
+
+DEFINE
+
+    // ---------- Lending ----------
+    MEASURE '_Measures'[Loans Count] = COUNTROWS('bi fact_loans')
+    MEASURE '_Measures'[Average Loan] = DIVIDE([Total Lent], [Loans Count])
+    MEASURE '_Measures'[Fee Income] = SUM('bi fact_loans'[fee_amount])
+    MEASURE '_Measures'[Fee Yield %] = DIVIDE([Fee Income], [Total Lent])
+    MEASURE '_Measures'[Borrowing Merchants] = DISTINCTCOUNT('bi fact_loans'[merchant_id])
+
+    // ---------- Growth ----------
+    MEASURE '_Measures'[Total Lent PM] =
+        CALCULATE([Total Lent], DATEADD('bi dim_date'[full_date], -1, MONTH))
+    MEASURE '_Measures'[Lending MoM %] =
+        DIVIDE([Total Lent] - [Total Lent PM], [Total Lent PM])
+    MEASURE '_Measures'[Total Lent PY] =
+        CALCULATE([Total Lent], SAMEPERIODLASTYEAR('bi dim_date'[full_date]))
+    MEASURE '_Measures'[Lending YoY %] =
+        DIVIDE([Total Lent] - [Total Lent PY], [Total Lent PY])
+
+    // ---------- Loan book today (31 Dec 2024) ----------
+    MEASURE '_Measures'[Loan Book] = SUM('bi fact_loans'[outstanding])
+    MEASURE '_Measures'[Overdue Amount] = SUM('bi fact_loans'[overdue_amount])
+    MEASURE '_Measures'[Overdue Rate %] = DIVIDE([Overdue Amount], [Loan Book])
+    MEASURE '_Measures'[Open Loans] =
+        CALCULATE(COUNTROWS('bi fact_loans'), 'bi fact_loans'[outstanding] > 1)
+
+    // ---------- Month-end trend (from the snapshot) ----------
+    MEASURE '_Measures'[Book Month End] = SUM('bi portfolio_snapshot'[outstanding])
+    MEASURE '_Measures'[Overdue Month End] =
+        SUM('bi portfolio_snapshot'[dpd_1_30]) + SUM('bi portfolio_snapshot'[dpd_31_60])
+        + SUM('bi portfolio_snapshot'[dpd_61_90]) + SUM('bi portfolio_snapshot'[dpd_90_plus])
+    MEASURE '_Measures'[PAR30 %] =
+        DIVIDE(SUM('bi portfolio_snapshot'[par30_amount]), SUM('bi portfolio_snapshot'[outstanding]))
+    MEASURE '_Measures'[PAR30 % Latest] =
+        VAR LastMonth = MAX('bi portfolio_snapshot'[month_end])
+        RETURN CALCULATE([PAR30 %], 'bi portfolio_snapshot'[month_end] = LastMonth)
+
+    // ---------- Collections ----------
+    MEASURE '_Measures'[Amount Due] =
+        CALCULATE(SUM('bi fact_installments'[total_due]),
+                  'bi fact_installments'[payment_timing] <> "Not due yet")
+    MEASURE '_Measures'[Collected On Time] =
+        CALCULATE(SUM('bi fact_installments'[paid_on_time]),
+                  'bi fact_installments'[payment_timing] <> "Not due yet")
+    MEASURE '_Measures'[On-Time Collection %] = DIVIDE([Collected On Time], [Amount Due])
+    MEASURE '_Measures'[Collected Within 30d %] =
+        DIVIDE(CALCULATE(SUM('bi fact_installments'[paid_within_30]),
+                         'bi fact_installments'[payment_timing] <> "Not due yet"),
+               [Amount Due])
+    MEASURE '_Measures'[Late 30+ Rate %] =
+        DIVIDE(CALCULATE(SUM('bi fact_installments'[total_due]),
+                         'bi fact_installments'[payment_timing] <> "Not due yet",
+                         'bi fact_installments'[days_past_due] > 30),
+               [Amount Due])
+    MEASURE '_Measures'[Cash Collected] = SUM('bi fact_repayments'[amount_paid])
+    MEASURE '_Measures'[Late Fees] = SUM('bi fact_repayments'[late_fee])
+    MEASURE '_Measures'[Collection Activities] = COUNTROWS('bi fact_collections')
+    MEASURE '_Measures'[Promises to Pay] =
+        CALCULATE(COUNTROWS('bi fact_collections'),
+                  'bi fact_collections'[outcome] = "promise to pay")
+
+    // ---------- Credit risk ----------
+    MEASURE '_Measures'[Written Off] = SUM('bi fact_loans'[written_off_amount])
+    MEASURE '_Measures'[Recovered] = SUM('bi fact_loans'[recovered_amount])
+    MEASURE '_Measures'[Net Credit Loss] = [Written Off] - [Recovered]
+    MEASURE '_Measures'[Loss Rate %] = DIVIDE([Written Off], [Total Lent])
+
+    // ---------- Operations ----------
+    MEASURE '_Measures'[Applications] = COUNTROWS('bi fact_applications')
+    MEASURE '_Measures'[Approved Applications] =
+        CALCULATE(COUNTROWS('bi fact_applications'),
+                  'bi fact_applications'[decision] = "approved")
+    MEASURE '_Measures'[Approval Rate %] =
+        DIVIDE([Approved Applications],
+               CALCULATE(COUNTROWS('bi fact_applications'),
+                         'bi fact_applications'[decision] IN { "approved", "rejected" }))
+    MEASURE '_Measures'[Avg Days to Decide] = AVERAGE('bi fact_applications'[days_to_decide])
+
+    // ---------- Finance ----------
+    MEASURE '_Measures'[Operating Expenses] = SUM('bi fact_expenses'[amount])
+    MEASURE '_Measures'[Total Income] = [Fee Income] + [Late Fees]
+    MEASURE '_Measures'[Credit Losses PnL] = SUM('bi portfolio_snapshot'[written_off_in_month])
+    MEASURE '_Measures'[Operating Profit] =
+        [Total Income] - [Operating Expenses] - [Credit Losses PnL]
+    MEASURE '_Measures'[Profit Margin %] = DIVIDE([Operating Profit], [Total Income])
+    MEASURE '_Measures'[Cost to Income %] = DIVIDE([Operating Expenses], [Total Income])
+
+    // ---------- Budget vs actual ----------
+    MEASURE '_Measures'[Budget] = SUM('bi fact_budget_vs_actual'[budget_value])
+    MEASURE '_Measures'[Actual] = SUM('bi fact_budget_vs_actual'[actual_value])
+    MEASURE '_Measures'[Variance] = [Actual] - [Budget]
+    MEASURE '_Measures'[Variance %] = DIVIDE([Variance], [Budget])
+
+EVALUATE
+    {
+        ("Total Lent", [Total Lent]),
+        ("Loans Count", [Loans Count]),
+        ("Loan Book", [Loan Book]),
+        ("Overdue Rate %", [Overdue Rate %]),
+        ("PAR30 % Latest", [PAR30 % Latest]),
+        ("On-Time Collection %", [On-Time Collection %]),
+        ("Operating Profit", [Operating Profit])
+    }
