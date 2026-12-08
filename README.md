@@ -2,6 +2,8 @@
 
 A lending analytics project built with PostgreSQL, Python and Power BI. It answers 43 business questions in SQL and shows the main results in a 7-page Power BI report.
 
+> **Dataset simulated for confidentiality.** All loans, shops and amounts are generated. They are modelled on how a B2B buy-now-pay-later lender works, not copied from one.
+
 ![Overview page](images/overview.png)
 
 ## The business
